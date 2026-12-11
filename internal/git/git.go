@@ -323,15 +323,21 @@ func (g *TagExtractor) getTagFromRemote() (string, string, error) {
 func (g *TagExtractor) cleanVersionFromTag(tag string) string {
 	version := strings.TrimSpace(tag)
 
-	// Remove 'v' prefix if present
-	version = strings.TrimPrefix(version, "v")
-	version = strings.TrimPrefix(version, "V")
-
 	prefixes := []string{"release-", "rel-", "release/", "rel/", "version-", "ver-", "v-"}
 	for _, prefix := range prefixes {
 		if strings.HasPrefix(strings.ToLower(version), strings.ToLower(prefix)) {
-			version = version[len(prefix):]
-			break
+			return strings.TrimSpace(version[len(prefix):])
+		}
+	}
+
+	// A bare v/V is a version marker, but must not consume the first
+	// character of longer prefixes such as version- or v-. Retry prefix
+	// matching after removing it for combined forms such as vrelease-.
+	version = strings.TrimPrefix(version, "v")
+	version = strings.TrimPrefix(version, "V")
+	for _, prefix := range prefixes {
+		if strings.HasPrefix(strings.ToLower(version), strings.ToLower(prefix)) {
+			return strings.TrimSpace(version[len(prefix):])
 		}
 	}
 
