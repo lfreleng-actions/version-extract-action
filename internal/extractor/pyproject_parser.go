@@ -34,11 +34,11 @@ func (e *VersionExtractor) extractFromPyprojectToml(filePath string) (string, st
 		return "", "", err
 	}
 
-	lines := strings.Split(fileContent, "\n")
 	inProjectSection := false
 	multilineString := ""
 
-	for _, line := range lines {
+	for remaining := fileContent; len(remaining) > 0; {
+		line, rest, hasNextLine := strings.Cut(remaining, "\n")
 		trimmed := strings.TrimSpace(line)
 
 		if multilineString == "" && strings.HasPrefix(trimmed, "[") {
@@ -58,6 +58,10 @@ func (e *VersionExtractor) extractFromPyprojectToml(filePath string) (string, st
 		}
 
 		multilineString = nextTOMLMultilineString(line, multilineString)
+		if !hasNextLine {
+			break
+		}
+		remaining = rest
 	}
 
 	// If no version found in [project] section, try to find __version__.py files
