@@ -38,6 +38,12 @@ func (e *VersionExtractor) extractFromPyprojectToml(filePath string) (string, st
 	multilineString := ""
 
 	for remaining := fileContent; len(remaining) > 0; {
+		if multilineString == "" {
+			remaining = strings.TrimLeft(remaining, " \t\r\n")
+			if len(remaining) == 0 {
+				break
+			}
+		}
 		line, rest, hasNextLine := strings.Cut(remaining, "\n")
 		trimmed := strings.TrimSpace(line)
 
