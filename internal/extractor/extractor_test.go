@@ -226,6 +226,63 @@ version = "7.0.0"`,
 			description:   "Should extract version from [project] section only",
 		},
 		{
+			name: "spaced project section",
+			content: `[ project ]
+version = "3.0.0"`,
+			expectedVer:   "3.0.0",
+			shouldSucceed: true,
+			description:   "Should allow whitespace in a project table header",
+		},
+		{
+			name: "project section with trailing comment",
+			content: `[project] # project metadata
+version = "4.0.0"`,
+			expectedVer:   "4.0.0",
+			shouldSucceed: true,
+			description:   "Should allow a comment after a project table header",
+		},
+		{
+			name: "quoted project header and version key",
+			content: `["project"]
+"version" = "5.0.0"`,
+			expectedVer:   "5.0.0",
+			shouldSucceed: true,
+			description:   "Should allow quoted table names and keys",
+		},
+		{
+			name: "project section inside multiline string",
+			content: `[tool.x]
+d = """
+[project]
+version = "6.6.6"
+"""`,
+			shouldSucceed: false,
+			description:   "Should not parse table headers inside multiline strings",
+		},
+		{
+			name: "project section after adjacent basic multiline strings",
+			content: `[tool.x]
+items = ["""a"""", """b"""]
+[project]
+version = "7.0.0"`,
+			expectedVer:   "7.0.0",
+			shouldSucceed: true,
+			description:   "Should close basic multiline strings with a trailing quote",
+		},
+		{
+			name: "project section after adjacent literal multiline strings",
+			content: `[tool.x]
+items = ['''a'''', '''b
+[project]
+version = "8.0.0"
+''']
+[project]
+version = "9.0.0"`,
+			expectedVer:   "9.0.0",
+			shouldSucceed: true,
+			description:   "Should close literal multiline strings without exposing metadata",
+		},
+		{
 			name: "version without quotes should not match",
 			content: `[project]
 name = "test-project"
