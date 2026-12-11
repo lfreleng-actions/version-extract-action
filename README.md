@@ -338,6 +338,18 @@ The Go hooks need a Go toolchain and
 
 These hooks prevent CI failures by catching issues locally before pushing.
 
+### Fuzz Tests
+
+The Git target checks tag cleaning and validation; the pyproject target checks
+table and key parsing; the manifest target checks the default package.json and
+pom.xml patterns. Run any target for 30 seconds:
+
+```bash
+go test -run '^$' -fuzz '^FuzzCleanVersionFromTag$' -fuzztime 30s ./internal/git
+go test -run '^$' -fuzz '^FuzzPyprojectVersion$' -fuzztime 30s ./internal/extractor
+go test -run '^$' -fuzz '^FuzzManifestVersionPatterns$' -fuzztime 30s ./internal/extractor
+```
+
 ### Common Commands
 
 ```bash
